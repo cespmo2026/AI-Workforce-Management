@@ -403,7 +403,7 @@
       internal: {
         rows: portfolio.internal,
         filters: [["phase", "Phase"], ["type", "Project type"], ["owner", "Owner"]],
-        columns: [["id", "Project ID", "id"], ["name", "Project", "primary"], ["details", "Project / scope", "scope"], ["owner", "Owner", "wrap"], ["type", "Type", ""], ["phase", "Current phase", "phase"], ["resources", "Resources", "wrap"]],
+        columns: [["id", "Project ID", "id"], ["name", "Project", "primary"], ["details", "Project / scope", "scope"], ["type", "Type", ""], ["phase", "Current phase", "phase"], ["resources", "Resources", "wrap"]],
         searchFields: ["id", "name", "details", "owner", "type", "description", "phase", "resources"]
       },
       resources: {
@@ -785,12 +785,12 @@
         </div>` : "";
       const resourceSummary = activePage === "resources" ? (() => {
         const billable = config.rows.filter(row => String(row.billable || "").toUpperCase() === "Y").length;
-        const onsite = config.rows.filter(row => String(row.location || "").toLowerCase() === "onsite").length;
+        const nonBillable = config.rows.filter(row => String(row.billable ?? "").trim().toUpperCase() === "N").length;
         const assigned = config.rows.filter(row => [row.project1, row.project2, row.project3].some(Boolean)).length;
         const summaryMetrics = [
           ["Total resources", config.rows.length, "Current roster in the AI Resources tracker", "#1978a5"],
           ["Billable", billable, `${Math.round((billable / Math.max(config.rows.length, 1)) * 100)}% of the team`, "#16897f"],
-          ["Onsite", onsite, `${Math.round((onsite / Math.max(config.rows.length, 1)) * 100)}% on-site`, "#3e6998"],
+          ["Non Billable", nonBillable, `${Math.round((nonBillable / Math.max(config.rows.length, 1)) * 100)}% of the team`, "#3e6998"],
           ["Assigned", assigned, "Resources with active project allocation", "#c18132"]
         ];
         return `<section class="metrics" aria-label="AI resources summary">${summaryMetrics.map(([label, value, note, color]) => `<article class="metric" style="--metric-color:${color}"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note}</div></article>`).join("")}</section>`;
