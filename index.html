@@ -85,8 +85,6 @@
     .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 21px; }
     h1 { margin: 0; color: #122b43; font-size: 27px; line-height: 1.2; font-weight: 650; letter-spacing: 0; }
     .page-subtitle { max-width: 720px; margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    .snapshot { flex: 0 0 auto; padding: 8px 11px; border: 1px solid rgba(36, 77, 102, .12); border-radius: 8px; background: rgba(255,255,255,.55); color: #5a6f82; font-size: 11px; }
-    .snapshot strong { color: #294660; font-weight: 650; }
     .heading-actions { display: flex; align-items: center; gap: 9px; }
     .create-button { min-height: 37px; padding: 0 13px; border-color: #1676a8; background: linear-gradient(135deg, #1676a8, #16897f); color: white; }
     .create-button:hover { border-color: #126889; background: linear-gradient(135deg, #126889, #12766e); color: white; }
@@ -236,7 +234,6 @@
       .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 16px; }
       .heading-actions { flex-wrap: wrap; }
       h1 { font-size: 23px; }
-      .snapshot { align-self: flex-start; }
       .dialog-head, .dialog-fields { padding-right: 15px; padding-left: 15px; }
       .dialog-footer { padding-right: 15px; padding-left: 15px; }
       .dialog-fields { gap: 9px; }
@@ -599,7 +596,7 @@
         ["AI interns", portfolio.interns.length, "Across 2 project assignments", "#c18132"]
       ];
       content.innerHTML = `<div class="page-enter${animatePage ? "" : " no-enter"}">
-        <div class="page-heading"><div><h1>${pageMeta.overview.title}</h1><p class="page-subtitle">${pageMeta.overview.subtitle}</p></div><div class="snapshot">Source snapshot <strong>20 Aug</strong></div></div>
+        <div class="page-heading"><div><h1>${pageMeta.overview.title}</h1><p class="page-subtitle">${pageMeta.overview.subtitle}</p></div></div>
         <section class="metrics" aria-label="Portfolio metrics">${metrics.map(([label, value, note, color]) => `<article class="metric" style="--metric-color:${color}"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note}</div></article>`).join("")}</section>
         <div class="overview-grid">
           <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Client delivery by phase</h2><p class="panel-caption">${portfolio.clients.length} recorded client projects</p></div><button class="panel-link" type="button" data-goto="clients">View projects →</button></div>${renderBars(clientPhases)}</section>
@@ -786,18 +783,20 @@
       const resourceSummary = activePage === "resources" ? (() => {
         const billable = config.rows.filter(row => String(row.billable || "").toUpperCase() === "Y").length;
         const nonBillable = config.rows.filter(row => String(row.billable ?? "").trim().toUpperCase() === "N").length;
-        const assigned = config.rows.filter(row => [row.project1, row.project2, row.project3].some(Boolean)).length;
+        const projectCount = new Set(config.rows.flatMap(row => [row.project1, row.project2, row.project3])
+          .map(project => String(project ?? "").trim().toLowerCase())
+          .filter(Boolean)).size;
         const summaryMetrics = [
           ["Total resources", config.rows.length, "Current roster in the AI Resources tracker", "#1978a5"],
+          ["Number of projects", projectCount, "Distinct projects in resource assignments", "#c18132"],
           ["Billable", billable, `${Math.round((billable / Math.max(config.rows.length, 1)) * 100)}% of the team`, "#16897f"],
-          ["Non Billable", nonBillable, `${Math.round((nonBillable / Math.max(config.rows.length, 1)) * 100)}% of the team`, "#3e6998"],
-          ["Assigned", assigned, "Resources with active project allocation", "#c18132"]
+          ["Non Billable", nonBillable, `${Math.round((nonBillable / Math.max(config.rows.length, 1)) * 100)}% of the team`, "#3e6998"]
         ];
         return `<section class="metrics" aria-label="AI resources summary">${summaryMetrics.map(([label, value, note, color]) => `<article class="metric" style="--metric-color:${color}"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note}</div></article>`).join("")}</section>`;
       })() : "";
 
       content.innerHTML = `<div class="page-enter${animatePage ? "" : " no-enter"}">
-        <div class="page-heading"><div><h1>${meta.title}</h1><p class="page-subtitle">${meta.subtitle}</p></div><div class="heading-actions"><div class="snapshot">Source snapshot <strong>20 Aug</strong></div>${["clients", "internal", "resources", "interns"].includes(activePage) ? `<button class="button create-button" type="button" id="open-create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create ${createLabel}</button>` : ""}</div></div>
+        <div class="page-heading"><div><h1>${meta.title}</h1><p class="page-subtitle">${meta.subtitle}</p></div><div class="heading-actions">${["clients", "internal", "resources", "interns"].includes(activePage) ? `<button class="button create-button" type="button" id="open-create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create ${createLabel}</button>` : ""}</div></div>
         ${resourceSummary}
         <section class="panel filter-panel"><div class="filter-row"><div class="field search-field"><label for="search-field">Search this sheet</label><input class="control" id="search-field" type="search" placeholder="Search names, projects, notes…" value="${escapeHtml(state.query || "")}"></div>${filters}<div class="filter-actions"><button class="button" type="button" id="clear-filters">Clear filters</button></div></div></section>
         ${createNotices[activePage] ? `<div class="notice" role="alert">${escapeHtml(createNotices[activePage])}</div>` : ""}
